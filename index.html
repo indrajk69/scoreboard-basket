@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scoreboard Basketball 5x5 &amp; 3x3</title>
+<style>
+:root{
+  --bg:#0b0f14; --panel:#151c24; --panel2:#1b2530; --line:#2a3644;
+  --text:#f3f6fa; --muted:#9fb0c1; --yellow:#ffd21f; --red:#ff3b30;
+  --green:#22c55e; --orange:#ff9500; --blue:#38bdf8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--line);
+  background:var(--panel2);color:var(--text);border-radius:10px;
+  padding:10px 14px;font-size:15px;font-weight:600;min-height:44px}
+button:hover{filter:brightness(1.18)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.38;cursor:not-allowed;transform:none}
+input,select{font-family:inherit;background:#0e141b;color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-width:0}
+a{color:var(--blue)}
+.wrap{max-width:1440px;margin:0 auto;padding:10px 12px 28px;width:100%}
+/* ---------- header ---------- */
+header.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  padding:10px 12px;background:#0e141b;border-bottom:2px solid var(--line);
+  position:sticky;top:0;z-index:40}
+header.top .title{font-weight:900;font-size:18px;letter-spacing:.4px;margin-right:auto}
+header.top .title span{color:var(--yellow)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:var(--panel);min-height:40px;padding:8px 16px}
+.seg button.on{background:var(--yellow);color:#111}
+.chip{display:inline-block;padding:6px 12px;border:1px solid var(--line);
+  border-radius:999px;background:var(--panel);font-weight:700;font-size:14px}
+.hbtn{min-height:40px;padding:8px 12px;font-size:14px}
+.hbtn.danger{border-color:#7f1d1d;color:#fca5a5}
+/* ---------- scoreboard ---------- */
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);
+  gap:10px;margin-top:12px}
+.team-card,.center-card{background:var(--panel);border:2px solid var(--line);
+  border-radius:16px;padding:14px 10px;text-align:center;min-width:0}
+.team-card.a{border-top:6px solid var(--yellow)}
+.team-card.b{border-top:6px solid var(--red)}
+.team-name{font-size:clamp(18px,3.4vw,34px);font-weight:900;text-transform:uppercase;
+  letter-spacing:1px;overflow-wrap:anywhere;line-height:1.15}
+input.team-name{width:100%;text-align:center;background:transparent;border:1px dashed transparent}
+input.team-name:focus{border-color:var(--line);background:#0e141b;outline:none}
+.score{font-size:clamp(64px,13vw,150px);font-weight:900;line-height:1;
+  font-variant-numeric:tabular-nums;color:#fff}
+.team-meta{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.meta-box{background:#0e141b;border:1px solid var(--line);border-radius:10px;
+  padding:6px 10px;font-size:14px;color:var(--muted)}
+.meta-box b{color:var(--text);font-size:18px}
+.badge{display:inline-block;padding:5px 10px;border-radius:999px;font-weight:900;font-size:13px}
+.badge.bonus{background:var(--red);color:#fff}
+.badge.pause-badge{background:var(--orange);color:#111}
+.badge.to{background:#0e141b;border:1px solid var(--line);color:var(--muted)}
+.badge.to .dot-on{color:var(--yellow)}
+.badge.to .dot-off{color:#475569}
+.badge.to .dot-x{color:var(--red);font-weight:900}
+.clock{font-size:clamp(28px,9.5vw,124px);font-weight:900;line-height:1;color:var(--yellow);
+  font-variant-numeric:tabular-nums;letter-spacing:-1px;white-space:nowrap}
+.clock.low{color:var(--red)}
+.shot-clock{font-size:clamp(38px,7vw,72px);font-weight:900;line-height:1.05;color:var(--red);
+  font-variant-numeric:tabular-nums}
+.shot-clock.ok{color:var(--green)}
+.center-label{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.period-label{font-size:clamp(20px,3.5vw,34px);font-weight:900}
+.possession{font-size:30px;color:var(--yellow);background:none;border:0;min-height:40px;padding:2px 14px}
+.possession.static{cursor:default}
+/* ---------- operator panels ---------- */
+.panels{display:grid;gap:10px;margin-top:10px;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:"pa pc pb"}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:16px;
+  padding:12px;min-width:0}
+.panel h3{margin:0 0 10px;font-size:15px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);
+  text-align:center;overflow-wrap:anywhere}
+.panel-a{grid-area:pa;border-top:6px solid var(--yellow)}
+.panel-b{grid-area:pb;border-top:6px solid var(--red)}
+.panel-c{grid-area:pc;border-top:6px solid var(--green)}
+.btn-row{display:flex;gap:8px;margin-bottom:8px}
+.btn-row>button{flex:1;min-width:0;overflow-wrap:anywhere}
+.btn-point{font-size:22px;font-weight:900;min-height:58px;background:#22304a}
+.btn-point.plus3{background:#3b2f10;border-color:#8a6d1a}
+.btn-minus{background:#3a1d22;border-color:#7f1d1d}
+.btn-start{width:100%;font-size:24px;font-weight:900;min-height:64px;
+  background:var(--green);color:#06130a;border-color:var(--green)}
+.btn-start.running{background:var(--orange);border-color:var(--orange)}
+.big-shot{text-align:center;font-size:52px;font-weight:900;color:var(--red);
+  font-variant-numeric:tabular-nums;line-height:1.1}
+.big-shot.ok{color:var(--green)}
+.foul-ctl{display:flex;align-items:center;gap:8px;margin:10px 0}
+.foul-ctl .lbl{flex:1;color:var(--muted);font-weight:700;font-size:14px}
+.foul-ctl .val{font-size:30px;font-weight:900;min-width:44px;text-align:center}
+.foul-ctl button{width:48px;font-size:20px;padding:6px 0}
+.btn-timeout{width:100%;background:#12324a;border-color:#1d4e6e;font-size:16px}
+.btn-small{font-size:13px;min-height:38px;padding:6px 10px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.center{text-align:center}
+/* ---------- timer panel ---------- */
+.timer-panel{margin-top:10px}
+.timer-panel .btn-row{flex-wrap:wrap}
+.timer-panel .btn-row>button{flex:1 1 90px;min-height:54px;font-size:17px;font-weight:800}
+.timer-panel .group-label{color:var(--muted);font-size:13px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;margin:12px 0 6px}
+.period-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.period-ctl .val{font-size:26px;font-weight:900;min-width:74px;text-align:center}
+.btn-buzzer{background:#4a1010;border-color:#991b1b}
+.btn-reset{background:#3a1d22;border-color:#7f1d1d}
+/* ---------- foul page ---------- */
+.foul-panel{margin-top:10px}
+.foul-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.foul-col{min-width:0}
+.foul-col-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.foul-col-head .nm{flex:1;font-weight:900;text-transform:uppercase;overflow-wrap:anywhere;
+  font-size:clamp(14px,2.4vw,20px)}
+.foul-col-head button{width:36px;min-height:36px;padding:2px 0;font-size:18px}
+.player-row{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:8px}
+.player-row:nth-child(odd){background:#10161f}
+.player-num{font-weight:900;font-size:20px;min-width:44px;text-align:center;
+  font-variant-numeric:tabular-nums}
+input.player-num{width:56px;padding:5px 2px;background:transparent;border:1px dashed transparent}
+input.player-num:focus{border-color:var(--line);background:#0e141b;outline:none}
+.player-num.fouled-out{color:var(--red)}
+.foul-dots{display:flex;gap:6px;flex-wrap:nowrap}
+.fdot{width:30px;height:30px;min-height:30px;border-radius:50%;padding:0;
+  border:2px solid #475569;background:transparent;flex:none}
+span.fdot{display:inline-block}
+.fdot.y{background:var(--yellow);border-color:var(--yellow)}
+.fdot.r{background:var(--red);border-color:var(--red)}
+.foul-out-tag{color:var(--red);font-weight:900;font-size:12px;letter-spacing:1px}
+.big-foul-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.big-foul-card{background:#0e141b;border:2px solid var(--line);border-radius:16px;
+  padding:18px 10px;text-align:center;min-width:0}
+.big-foul-num{font-size:clamp(72px,16vw,150px);font-weight:900;line-height:1}
+.big-foul-note{font-weight:800;margin-top:8px;min-height:24px}
+/* ---------- overlays / screens ---------- */
+.overlay{position:fixed;inset:0;background:rgba(4,8,12,.93);z-index:80;
+  display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.overlay .box{text-align:center;max-width:760px;width:100%}
+.timeout-count{font-size:clamp(90px,24vw,220px);font-weight:900;color:var(--blue);
+  font-variant-numeric:tabular-nums;line-height:1}
+.timeout-count.warn{color:var(--red)}
+.winner-title{font-size:clamp(56px,15vw,140px);font-weight:900;color:var(--yellow);
+  letter-spacing:4px;line-height:1;text-shadow:0 0 34px rgba(255,210,31,.45)}
+.winner-team{font-size:clamp(30px,7vw,58px);font-weight:900;text-transform:uppercase;overflow-wrap:anywhere}
+.winner-score{font-size:clamp(24px,5vw,40px);font-weight:800;color:var(--muted)}
+.trophy{font-size:clamp(70px,16vw,130px);line-height:1.1}
+.confetti{position:absolute;top:-4vh;width:10px;height:16px;opacity:.95;
+  animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+.card{max-width:520px;margin:36px auto;background:var(--panel);border:2px solid var(--line);
+  border-radius:18px;padding:26px 22px}
+.card h2{margin:0 0 6px}
+.card label{display:block;margin:14px 0 5px;color:var(--muted);font-weight:700;font-size:14px}
+.card input{width:100%}
+.card .full{width:100%;margin-top:18px;background:var(--yellow);color:#111;
+  border-color:var(--yellow);font-size:17px;font-weight:900;min-height:52px}
+.card .ghost{width:100%;margin-top:10px}
+.err{background:#3a1d22;border:1px solid #7f1d1d;color:#fca5a5;border-radius:10px;
+  padding:10px 12px;margin-top:14px;font-size:14px}
+.okmsg{background:#0f2e1a;border:1px solid #166534;color:#86efac;border-radius:10px;
+  padding:10px 12px;margin-top:14px;font-size:14px}
+.role-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.role-card{padding:26px 12px;font-size:20px;font-weight:900;border-radius:16px;background:var(--panel2)}
+.role-card small{display:block;font-weight:600;color:var(--muted);font-size:13px;margin-top:8px;line-height:1.45}
+.admin-table{width:100%;border-collapse:collapse;font-size:14px}
+.admin-table th,.admin-table td{border-bottom:1px solid var(--line);
+  padding:9px 6px;text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+.admin-table .acts{display:flex;flex-wrap:wrap;gap:5px}
+.admin-table .acts button{min-height:36px;padding:5px 9px;font-size:13px}
+.status-pill{font-weight:900}
+.st-approved{color:var(--green)} .st-pending{color:var(--yellow)}
+.st-rejected,.st-disabled{color:var(--red)}
+@media (max-width:760px){
+  .wrap{padding:8px 8px 24px}
+  .panels{grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"pc pc" "pa pb"}
+  .board{gap:6px}
+  .team-card,.center-card{padding:10px 4px}
+  .btn-point{font-size:19px;min-height:54px;padding:8px 4px}
+  .foul-ctl button{width:40px}
+  .foul-ctl .val{font-size:24px;min-width:32px}
+  .fdot{width:24px;height:24px;min-height:24px}
+  .player-num{font-size:17px;min-width:34px}
+  input.player-num{width:44px}
+  .player-row{gap:5px;padding:3px 2px}
+  .foul-dots{gap:4px}
+  header.top .title{font-size:15px;width:100%;margin-right:0}
+  .timer-panel .btn-row>button{flex:1 1 68px;font-size:15px;min-height:50px;padding:8px 4px}
+}
+@media (max-width:380px){
+  .panel{padding:9px}
+  .btn-row{gap:5px}
+  .fdot{width:17px;height:17px;min-height:17px;border-width:1px}
+  .foul-dots{gap:2px}
+  .player-row{gap:3px}
+  .player-num{font-size:14px;min-width:26px}
+  input.player-num{width:32px;padding:4px 0}
+  input.team-name{padding:6px 2px}
+  .btn-point{font-size:16px;padding:6px 2px}
+  .foul-ctl{gap:4px}
+  .foul-ctl .lbl{font-size:12px}
+  .foul-ctl button{width:34px}
+  .foul-ctl .val{font-size:20px;min-width:26px}
+  .btn-timeout{font-size:14px;padding:9px 4px}
+  button{padding:9px 8px}
+  .role-cards{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ================= KONFIGURASI =================
+   Mode "offline": tanpa login, data tersimpan di localStorage perangkat ini.
+   Mode "online" : login username+password via Supabase Auth, persetujuan admin,
+                   dan sinkronisasi Operator -> Tampilan lewat tabel
+                   scoreboard_profiles dan scoreboard_game_states.
+   Untuk mode online, isi supabaseUrl & supabaseAnonKey (publishable key)
+   dari project Supabase Anda. */
+const CONFIG = {
+  mode: "online",
+  supabaseUrl: "https://qeecadllvyfcnsmbmzya.supabase.co",
+  supabaseAnonKey: "sb_publishable_TPd-1IAYrE-4CAWnN23xkw_ZKqUIlhs"
+};
+const ONLINE = CONFIG.mode === "online";
+const CONFIG_PLACEHOLDER = /GANTI_DENGAN/.test(CONFIG.supabaseUrl) || /GANTI_DENGAN/.test(CONFIG.supabaseAnonKey);
+
+/* ================= LOGIKA MURNI ================= */
+function defaultPlayers(){ const p=[]; for(let n=4;n<=15;n++) p.push({num:n,fouls:0}); return p; }
+function createGame(category){
+  return {
+    category: category,
+    teams: [
+      {name:"TIM A", score:0, teamFouls:0, players:defaultPlayers()},
+      {name:"TIM B", score:0, teamFouls:0, players:defaultPlayers()}
+    ],
+    period: 1,
+    timerMs: 600000, timerRunning:false, timerEndAt:null,
+    shotMs: category==="3x3" ? 12000 : 24000, shotPaused:false, shotEndAt:null, shotExpired:false,
+    possession: 0,
+    timeoutHistory: [],        // {team, period, timerMs}
+    timeoutState: null,        // {team:0|1|"tv", durationMs, endAt}
+    winnerDismissed: false
+  };
+}
+function createWrapper(){
+  return { category:"5x5", savedAt:0,
+           games:{ "5x5":createGame("5x5"), "3x3":createGame("3x3") } };
+}
+function shotDefaultMs(g){ return g.category==="3x3" ? 12000 : 24000; }
+function periodLabel(g){
+  if(g.category==="3x3") return "TARGET 21";
+  return g.period<=4 ? "Q"+g.period : "OT"+(g.period-4);
+}
+function formatClock(ms){
+  ms = Math.max(0, ms||0);
+  const totalSec = Math.ceil(ms/1000);
+  const m = Math.floor(totalSec/60), s = totalSec%60;
+  return m + ":" + String(s).padStart(2,"0");
+}
+function formatShot(ms){
+  ms = Math.max(0, ms||0);
+  if(ms<=0) return "0";
+  return String(Math.ceil(ms/1000));
+}
+function timerNow(g, now){
+  now = now==null ? Date.now() : now;
+  if(g.timerRunning && g.timerEndAt) return Math.max(0, g.timerEndAt-now);
+  return Math.max(0, g.timerMs||0);
+}
+function shotNow(g, now){
+  now = now==null ? Date.now() : now;
+  if(g.shotExpired) return 0;
+  if(g.timerRunning && !g.shotPaused && g.shotEndAt) return Math.max(0, g.shotEndAt-now);
+  return Math.max(0, g.shotMs||0);
+}
+function timeoutNow(g, now){
+  now = now==null ? Date.now() : now;
+  if(!g.timeoutState) return 0;
+  return Math.max(0, g.timeoutState.endAt-now);
+}
+function freezeTimer(g, now){
+  now = now==null ? Date.now() : now;
+  g.timerMs = timerNow(g,now);
+  g.shotMs  = shotNow(g,now);
+  g.timerRunning = false; g.timerEndAt = null; g.shotEndAt = null;
+}
+function startTimer(g, now){
+  now = now==null ? Date.now() : now;
+  if(g.timerMs<=0 || g.timeoutState || isWinnerLocked(g)) return false;
+  g.timerRunning = true;
+  g.timerEndAt = now + g.timerMs;
+  g.shotExpired = g.shotMs<=0;
+  g.shotEndAt = (!g.shotPaused && g.shotMs>0) ? now + g.shotMs : null;
+  return true;
+}
+function resetShotClock(g, seconds, now){
+  now = now==null ? Date.now() : now;
+  g.shotMs = seconds*1000;
+  g.shotExpired = false;
+  /* status pause dipertahankan */
+  g.shotEndAt = (g.timerRunning && !g.shotPaused) ? now + g.shotMs : null;
+}
+function adjustTimer(g, deltaMs, now){
+  now = now==null ? Date.now() : now;
+  const cur = timerNow(g,now);
+  g.timerMs = Math.min(3600000, Math.max(0, cur+deltaMs));
+  if(g.timerRunning) g.timerEndAt = now + g.timerMs;
+}
+function setTimer(g, ms, now){
+  now = now==null ? Date.now() : now;
+  g.timerMs = Math.max(0, ms);
+  if(g.timerRunning) g.timerEndAt = now + g.timerMs;
+}
+function adjustShot(g, deltaSec, now){
+  now = now==null ? Date.now() : now;
+  g.shotMs = Math.min(99000, Math.max(0, shotNow(g,now) + deltaSec*1000));
+  g.shotExpired = g.shotMs<=0;
+  g.shotEndAt = (g.timerRunning && !g.shotPaused && g.shotMs>0) ? now + g.shotMs : null;
+}
+function toggleShotPause(g, now){
+  now = now==null ? Date.now() : now;
+  if(g.shotPaused){
+    g.shotPaused = false;
+    g.shotEndAt = (g.timerRunning && g.shotMs>0) ? now + g.shotMs : null;
+  }else{
+    g.shotMs = shotNow(g,now);
+    g.shotPaused = true;
+    g.shotEndAt = null;
+  }
+}
+function winnerTeam(g){
+  if(g.category!=="3x3") return -1;
+  if(g.teams[0].score>=21) return 0;
+  if(g.teams[1].score>=21) return 1;
+  return -1;
+}
+function isWinnerLocked(g){ return winnerTeam(g)>=0; }
+function addPoint(g, team, pts, now){
+  now = now==null ? Date.now() : now;
+  if(pts>0 && isWinnerLocked(g)) return false;
+  const t = g.teams[team];
+  t.score = Math.max(0, t.score + pts);
+  if(pts>0) resetShotClock(g, shotDefaultMs(g)/1000, now); /* poin: shot clock reset otomatis */
+  if(g.category==="3x3"){
+    if(t.score>=21){
+      freezeTimer(g, now);          /* pertandingan langsung berhenti */
+      g.timeoutState = null;
+      g.winnerDismissed = false;
+    }else if(!isWinnerLocked(g)){
+      g.winnerDismissed = false;    /* koreksi di bawah 21 membuka lagi */
+    }
+  }
+  return true;
+}
+function setPlayerFoul(g, team, idx, fouls){
+  const p = g.teams[team].players[idx];
+  if(!p) return;
+  fouls = Math.min(5, Math.max(0, fouls));
+  const delta = fouls - p.fouls;
+  p.fouls = fouls;
+  g.teams[team].teamFouls = Math.max(0, g.teams[team].teamFouls + delta);
+}
+function teamFoulColor3x3(n){
+  if(n>=10) return {name:"merah",  hex:"#ff3b30", note:"2 free throw + penguasaan bola"};
+  if(n>=7)  return {name:"kuning", hex:"#ffd21f", note:"2 free throw"};
+  if(n>=1)  return {name:"hijau",  hex:"#22c55e", note:""};
+  return {name:"netral", hex:"#9fb0c1", note:""};
+}
+function timeoutSegment(g){
+  if(g.category==="3x3") return "game";
+  if(g.period<=2) return "h1";
+  if(g.period<=4) return "h2";
+  return "ot"+g.period;
+}
+function entrySegment(g, e){
+  if(g.category==="3x3") return "game";
+  if(e.period<=2) return "h1";
+  if(e.period<=4) return "h2";
+  return "ot"+e.period;
+}
+/* Sisa time-out menurut aturan FIBA.
+   5x5: 2 babak pertama, 3 babak kedua (maks 2 pada 2:00 terakhir Q4,
+        sisanya hangus ditandai x), 1 per OT. Tidak terbawa antar babak/OT.
+   3x3: 1 x 30 detik per tim. */
+function timeoutInfo(g, team, now){
+  const seg = timeoutSegment(g);
+  const mine = g.timeoutHistory.filter(e=>e.team===team && entrySegment(g,e)===seg);
+  let total;
+  if(g.category==="3x3") total = 1;
+  else if(seg==="h1") total = 2;
+  else if(seg==="h2") total = 3;
+  else total = 1;
+  const used = mine.length;
+  let remaining = Math.max(0, total-used);
+  let expired = 0;
+  if(g.category==="5x5" && g.period===4 && timerNow(g,now)<=120000){
+    const last2Used = mine.filter(e=>e.period===4 && e.timerMs<=120000).length;
+    const cap = Math.max(0, 2-last2Used);
+    if(remaining>cap){ expired = remaining-cap; remaining = cap; }
+  }
+  return { total:total, used:used, remaining:remaining, expired:expired, segment:seg };
+}
+function canTakeTimeout(g, team, now){
+  return !g.timeoutState && !isWinnerLocked(g) && timeoutInfo(g,team,now).remaining>0;
+}
+function takeTimeout(g, team, now){
+  now = now==null ? Date.now() : now;
+  if(team==="tv"){
+    if(g.timeoutState || isWinnerLocked(g)) return false;
+    freezeTimer(g, now);
+    g.timeoutState = {team:"tv", durationMs:30000, endAt:now+30000};
+    return true;
+  }
+  if(!canTakeTimeout(g, team, now)) return false;
+  const atMs = timerNow(g,now);
+  freezeTimer(g, now);
+  g.timeoutHistory.push({team:team, period:g.period, timerMs:atMs});
+  const dur = g.category==="3x3" ? 30000 : 60000;
+  g.timeoutState = {team:team, durationMs:dur, endAt:now+dur};
+  return true;
+}
+function undoTimeout(g, team){
+  const seg = timeoutSegment(g);
+  for(let i=g.timeoutHistory.length-1;i>=0;i--){
+    const e = g.timeoutHistory[i];
+    if(e.team===team && entrySegment(g,e)===seg){
+      g.timeoutHistory.splice(i,1);
+      if(g.timeoutState && g.timeoutState.team===team) g.timeoutState = null;
+      return true;
+    }
+  }
+  return false;
+}
+function nextPeriod(g, now){
+  now = now==null ? Date.now() : now;
+  freezeTimer(g, now);
+  g.period += 1;
+  g.timerMs = g.period>4 ? 300000 : 600000;
+  g.teams[0].teamFouls = 0; g.teams[1].teamFouls = 0;
+  g.timeoutState = null;
+  resetShotClock(g, 24, now);
+}
+function swapSides(g){
+  g.teams.reverse();
+  g.possession = g.possession===0 ? 1 : 0;
+  g.timeoutHistory.forEach(e=>{ e.team = e.team===0 ? 1 : 0; });
+  if(g.timeoutState && typeof g.timeoutState.team==="number")
+    g.timeoutState.team = g.timeoutState.team===0 ? 1 : 0;
+}
+function resetGame(g){
+  const names = [g.teams[0].name, g.teams[1].name];
+  const nums  = [g.teams[0].players.map(p=>p.num), g.teams[1].players.map(p=>p.num)];
+  const fresh = createGame(g.category);
+  fresh.teams[0].name = names[0]; fresh.teams[1].name = names[1];
+  fresh.teams[0].players = nums[0].map(n=>({num:n,fouls:0}));
+  fresh.teams[1].players = nums[1].map(n=>({num:n,fouls:0}));
+  Object.keys(fresh).forEach(k=>{ g[k]=fresh[k]; });
+}
+function bonusTeam(g){
+  /* Tim yang berhak BONUS: lawannya sudah 5 team foul atau lebih (5x5). */
+  if(g.category!=="5x5") return -1;
+  if(g.teams[1].teamFouls>=5 && g.teams[0].teamFouls<5) return 0;
+  if(g.teams[0].teamFouls>=5 && g.teams[1].teamFouls<5) return 1;
+  if(g.teams[0].teamFouls>=5 && g.teams[1].teamFouls>=5) return 2; /* keduanya */
+  return -1;
+}
+window.__SB_TEST__ = {
+  CONFIG:CONFIG, createGame:createGame, createWrapper:createWrapper,
+  formatClock:formatClock, formatShot:formatShot, periodLabel:periodLabel,
+  timerNow:timerNow, shotNow:shotNow, timeoutNow:timeoutNow,
+  startTimer:startTimer, freezeTimer:freezeTimer, resetShotClock:resetShotClock,
+  adjustTimer:adjustTimer, setTimer:setTimer, adjustShot:adjustShot,
+  toggleShotPause:toggleShotPause, addPoint:addPoint, setPlayerFoul:setPlayerFoul,
+  teamFoulColor3x3:teamFoulColor3x3, timeoutInfo:timeoutInfo,
+  canTakeTimeout:canTakeTimeout, takeTimeout:takeTimeout, undoTimeout:undoTimeout,
+  winnerTeam:winnerTeam, isWinnerLocked:isWinnerLocked, nextPeriod:nextPeriod,
+  swapSides:swapSides, resetGame:resetGame, bonusTeam:bonusTeam
+};
+
+/* ================= STATE APLIKASI ================= */
+const LS_STATE="sb_state_v1", LS_ROLE="sb_role", LS_SOUND="sb_sound";
+let S = createWrapper();                 // {category, games, savedAt}
+let role = localStorage.getItem(LS_ROLE) || "";   // "operator" | "tampilan" | ""
+let soundOn = localStorage.getItem(LS_SOUND) !== "off";
+let screen = "loading";                  // loading|config|auth|status|choose|main
+let authTab = "masuk", authError = "", authInfo = "";
+let sb = null, sessionUser = null, profile = null;
+let realtimeChannel = null, pollTimer = null, lastSyncAt = 0, saveDebounce = null;
+let adminOpen = false, adminRows = null, adminError = "";
+let lastWarnSec = -1, winnerSoundKey = "", buzzedShotEndAt = 0, buzzedTimerEndAt = 0;
+
+function G(){ return S.games[S.category]; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,
+  c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function normalizeWrapper(w){
+  const base = createWrapper();
+  if(!w || typeof w!=="object") return base;
+  if(w.category==="3x3" || w.category==="5x5") base.category = w.category;
+  ["5x5","3x3"].forEach(cat=>{
+    const src = w.games && w.games[cat];
+    if(src && typeof src==="object"){
+      const g = createGame(cat);
+      Object.keys(g).forEach(k=>{ if(src[k]!==undefined) g[k]=src[k]; });
+      g.category = cat;
+      if(!Array.isArray(g.teams) || g.teams.length!==2) g.teams = createGame(cat).teams;
+      g.teams.forEach((t,i)=>{
+        const d = createGame(cat).teams[i];
+        if(typeof t.name!=="string") t.name=d.name;
+        t.score = Math.max(0, t.score|0); t.teamFouls = Math.max(0, t.teamFouls|0);
+        if(!Array.isArray(t.players) || !t.players.length) t.players=d.players;
+        t.players = t.players.slice(0,15).map(p=>({num:(p.num|0)||0, fouls:Math.min(5,Math.max(0,p.fouls|0))}));
+      });
+      if(!Array.isArray(g.timeoutHistory)) g.timeoutHistory=[];
+      base.games[cat]=g;
+    }
+  });
+  base.savedAt = w.savedAt||0;
+  return base;
+}
+function loadLocal(){
+  try{ const raw=localStorage.getItem(LS_STATE);
+       if(raw) S = normalizeWrapper(JSON.parse(raw)); }catch(e){}
+}
+function persistLocal(){
+  try{ localStorage.setItem(LS_STATE, JSON.stringify(S)); }catch(e){}
+}
+/* Simpan state: offline -> localStorage; online -> tabel scoreboard_game_states
+   (hanya Operator yang menulis; Tampilan hanya membaca). */
+function save(immediate){
+  if(role!=="operator") return;
+  S.savedAt = Date.now();
+  if(!ONLINE){ persistLocal(); return; }
+  if(!sb || !sessionUser) return;
+  const push = ()=>{
+    lastSyncAt = Date.now();
+    sb.from("scoreboard_game_states")
+      .upsert({user_id:sessionUser.id, state:S, updated_at:new Date().toISOString()},
+              {onConflict:"user_id"})
+      .then(r=>{ if(r.error) console.warn("Gagal sinkron:", r.error.message); });
+  };
+  if(immediate){ clearTimeout(saveDebounce); push(); }
+  else { clearTimeout(saveDebounce); saveDebounce=setTimeout(push, 300); }
+}
+function applyRemoteState(state){
+  if(!state) return;
+  const incoming = normalizeWrapper(state);
+  if(incoming.savedAt && incoming.savedAt <= S.savedAt) return;
+  S = incoming;
+  if(!ONLINE) persistLocal();
+  render();
+}
+
+/* ================= SUARA (WebAudio) ================= */
+let audioCtx = null;
+function ensureAudio(){
+  if(!soundOn) return null;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function tone(freq, durMs, type, delayMs, gainVal){
+  const ctx = ensureAudio(); if(!ctx) return;
+  const t0 = ctx.currentTime + (delayMs||0)/1000;
+  const o = ctx.createOscillator(), gn = ctx.createGain();
+  o.type = type||"square"; o.frequency.value = freq;
+  gn.gain.setValueAtTime(gainVal||0.16, t0);
+  gn.gain.exponentialRampToValueAtTime(0.001, t0 + durMs/1000);
+  o.connect(gn); gn.connect(ctx.destination);
+  o.start(t0); o.stop(t0 + durMs/1000 + 0.05);
+}
+function buzzer(long){ tone(185, long?1400:900, "square", 0, 0.22); tone(92, long?1400:900, "sawtooth", 0, 0.10); }
+function beep(){ tone(880, 160, "sine", 0, 0.14); }
+function victorySound(){
+  [523,659,784,1047,784,1047].forEach((f,i)=>tone(f, 340, "triangle", i*190, 0.18));
+}
+
+/* ================= RENDER ================= */
+const app = document.getElementById("app");
+function headerHtml(){
+  let mid = "";
+  if(screen==="main"){
+    if(role==="operator"){
+      mid = '<span class="seg" role="group" aria-label="Kategori">'
+        + '<button data-action="cat" data-cat="5x5" class="'+(S.category==="5x5"?"on":"")+'">5x5</button>'
+        + '<button data-action="cat" data-cat="3x3" class="'+(S.category==="3x3"?"on":"")+'">3x3</button></span>';
+    }else{
+      mid = '<span class="chip">'+esc(S.category)+'</span>';
+    }
+    mid += '<select id="roleSelect" aria-label="Peran">'
+      + '<option value="operator"'+(role==="operator"?" selected":"")+'>Operator</option>'
+      + '<option value="tampilan"'+(role==="tampilan"?" selected":"")+'>Tampilan</option></select>';
+  }
+  let right = '<button class="hbtn" data-action="sound" title="Bunyi">'
+    + (soundOn?"🔊 Bunyi Nyala":"🔇 Bunyi Mati") + '</button>'
+    + '<button class="hbtn" data-action="fullscreen" title="Layar penuh">⛶ Layar Penuh</button>';
+  if(ONLINE && profile && profile.role==="admin" && screen==="main" && role==="operator")
+    right += '<button class="hbtn" data-action="admin-open">Panel Admin</button>';
+  if(ONLINE && sessionUser && (screen==="main"||screen==="status"||screen==="choose"))
+    right += '<button class="hbtn danger" data-action="logout">Keluar</button>';
+  return '<header class="top"><div class="title">🏀 SCOREBOARD <span>BASKETBALL</span></div>'
+    + mid + right + '</header>';
+}
+function timeoutBadgeHtml(g, team){
+  const info = timeoutInfo(g, team);
+  let dots = "";
+  for(let i=0;i<info.total;i++){
+    if(i<info.used) dots += '<span class="dot-off">●</span>';
+    else if(i<info.used+info.remaining) dots += '<span class="dot-on">●</span>';
+    else dots += '<span class="dot-x">×</span>';
+  }
+  return '<span class="badge to" title="Time-out tersisa">TO '+dots+'</span>';
+}
+function teamCardHtml(g, i){
+  const t = g.teams[i], op = role==="operator";
+  const bonus = bonusTeam(g);
+  const showBonus = bonus===i || bonus===2;
+  const foulColor = g.category==="3x3" ? teamFoulColor3x3(t.teamFouls) : null;
+  const nameHtml = op
+    ? '<input class="team-name" data-team-name="'+i+'" value="'+esc(t.name)+'" maxlength="24" aria-label="Nama tim">'
+    : '<div class="team-name" data-team-name-label="'+i+'">'+esc(t.name)+'</div>';
+  return '<div class="team-card '+(i===0?"a":"b")+'">' + nameHtml
+    + '<div class="score" data-score="'+i+'">'+t.score+'</div>'
+    + '<div class="team-meta">'
+    +   '<span class="meta-box">Foul Tim <b data-team-foul="'+i+'"'
+    +     (foulColor?' style="color:'+foulColor.hex+'"':'')+'>'+t.teamFouls+'</b></span>'
+    +   timeoutBadgeHtml(g,i)
+    +   (showBonus ? '<span class="badge bonus">BONUS</span>' : '')
+    + '</div></div>';
+}
+function boardHtml(g){
+  const op = role==="operator";
+  const shot = shotNow(g), tmr = timerNow(g);
+  let poss = "";
+  if(g.category==="5x5"){
+    const arrow = g.possession===0 ? "◀" : "▶";
+    poss = op
+      ? '<button class="possession" data-action="possession" title="Panah penguasaan (klik untuk ganti)">'+arrow+'</button>'
+      : '<span class="possession static" title="Panah penguasaan">'+arrow+'</span>';
+  }
+  const winnerBtn = (op && g.category==="3x3" && isWinnerLocked(g) && g.winnerDismissed)
+    ? '<div><button class="btn-small" data-action="winner-show">🏆 Tampilkan Lagi WINNER</button></div>' : '';
+  return '<section class="board">'
+    + teamCardHtml(g,0)
+    + '<div class="center-card">'
+    +   '<div class="period-label">'+periodLabel(g)+'</div>'
+    +   '<div class="clock'+(tmr<=60000&&tmr>0?" low":"")+'" data-clock>'+formatClock(tmr)+'</div>'
+    +   '<div class="center-label">Shot Clock</div>'
+    +   '<div class="shot-clock'+(shot>5000?" ok":"")+'" data-shot>'+formatShot(shot)+'</div>'
+    +   (g.shotPaused ? '<div><span class="badge pause-badge">⏸ Shot Clock Pause</span></div>' : '')
+    +   poss + winnerBtn
+    + '</div>'
+    + teamCardHtml(g,1)
+    + '</section>';
+}
+function pointPanelHtml(g, i){
+  const t = g.teams[i], locked = isWinnerLocked(g);
+  const info = timeoutInfo(g,i);
+  const pts = g.category==="3x3" ? [1,2] : [1,2,3];
+  let h = '<div class="panel '+(i===0?"panel-a":"panel-b")+'">'
+    + '<h3 data-team-name-label="'+i+'">'+esc(t.name)+'</h3><div class="btn-row">';
+  pts.forEach(p=>{
+    h += '<button class="btn-point'+(p===3?" plus3":"")+'" data-action="point" data-team="'+i
+      + '" data-pts="'+p+'"'+(locked?" disabled":"")+'>+'+p+'</button>';
+  });
+  h += '<button class="btn-point btn-minus" data-action="point" data-team="'+i
+    + '" data-pts="-1" title="Koreksi">−1</button></div>';
+  const fc = g.category==="3x3" ? teamFoulColor3x3(t.teamFouls) : null;
+  h += '<div class="foul-ctl"><span class="lbl">Team Foul</span>'
+    + '<button data-action="team-foul" data-team="'+i+'" data-d="-1">−</button>'
+    + '<span class="val" data-team-foul="'+i+'"'+(fc?' style="color:'+fc.hex+'"':'')+'>'+t.teamFouls+'</span>'
+    + '<button data-action="team-foul" data-team="'+i+'" data-d="1">+</button></div>';
+  if(g.category==="3x3" && fc && fc.note)
+    h += '<div class="center small" style="color:'+fc.hex+';font-weight:800;margin-bottom:8px">'+esc(fc.note)+'</div>';
+  const durLabel = g.category==="3x3" ? "30 dtk" : "1 mnt";
+  h += '<button class="btn-timeout" data-action="timeout" data-team="'+i+'"'
+    + (canTakeTimeout(g,i)?"":" disabled")+'>⏱ Ambil Time-Out ('+durLabel+') · Sisa '+info.remaining
+    + (info.expired?' · <span style="color:var(--red)">'+info.expired+' hangus ×</span>':'')+'</button>'
+    + '<div class="btn-row" style="margin-top:8px"><button class="btn-small" data-action="timeout-undo" data-team="'+i+'">↩ Kembalikan Time-Out</button></div>'
+    + '</div>';
+  return h;
+}
+function centerPanelHtml(g){
+  const locked = isWinnerLocked(g);
+  const startLabel = g.timerRunning ? "⏸ JEDA WAKTU" : "▶ MULAI WAKTU";
+  let h = '<div class="panel panel-c"><h3>Waktu &amp; Shot Clock</h3>'
+    + '<button class="btn-start'+(g.timerRunning?" running":"")+'" data-action="start-pause"'
+    + ((locked||g.timeoutState)?" disabled":"")+'>'+startLabel+'</button>'
+    + '<div class="big-shot'+(shotNow(g)>5000?" ok":"")+'" data-shot>'+formatShot(shotNow(g))+'</div>';
+  if(g.category==="5x5"){
+    h += '<div class="btn-row"><button data-action="shot-reset" data-sec="24">Reset 24</button>'
+      + '<button data-action="shot-reset" data-sec="14">Reset 14</button></div>';
+  }else{
+    h += '<div class="btn-row"><button data-action="shot-reset" data-sec="12">Reset 12</button></div>';
+  }
+  h += '<div class="btn-row"><button data-action="shot-adj" data-d="-1">Shot −1</button>'
+    + '<button data-action="shot-adj" data-d="1">Shot +1</button></div>'
+    + '<button class="btn-timeout" data-action="shot-pause">'
+    + (g.shotPaused ? "▶ Lanjutkan Shot Clock" : "⏸ Pause Shot Clock") + '</button>'
+    + '<div class="small muted center" style="margin-top:6px">Pause shot clock: timer pertandingan tetap jalan (waktu kotor).</div>'
+    + '</div>';
+  return h;
+}
+function timerPanelHtml(g){
+  const locked = isWinnerLocked(g);
+  let h = '<section class="panel timer-panel"><h3>Timer Pertandingan</h3>'
+    + '<div class="btn-row">'
+    + [-60,-10,-1,1,10,60].map(s=>
+        '<button data-action="timer-adj" data-sec="'+s+'">'+(s>0?"+":"−")+formatClock(Math.abs(s)*1000)+'</button>').join("")
+    + '</div><div class="btn-row">'
+    + [600,300,120,60].map(s=>
+        '<button data-action="timer-preset" data-sec="'+s+'">'+formatClock(s*1000)+'</button>').join("")
+    + '</div>';
+  if(g.category==="5x5"){
+    h += '<div class="group-label">Periode</div><div class="period-ctl">'
+      + '<button data-action="period-adj" data-d="-1">Periode −</button>'
+      + '<span class="val">'+periodLabel(g)+'</span>'
+      + '<button data-action="period-adj" data-d="1">Periode +</button>'
+      + '<button data-action="period-next">Periode Berikutnya ⏭</button>'
+      + '<span class="small muted">Reset timer 10:00 (OT 5:00), team foul 0, shot clock 24.</span></div>';
+  }else{
+    h += '<div class="group-label">3x3 · Target 21 poin · Timer 10:00</div><div class="period-ctl">'
+      + '<button data-action="tv-timeout"'+((g.timeoutState||locked)?" disabled":"")+'>📺 TV Time-Out (30 dtk)</button>'
+      + '<span class="small muted">Opsional, tidak mengurangi jatah time-out tim.</span></div>';
+  }
+  h += '<div class="group-label">Lainnya</div><div class="btn-row">'
+    + '<button class="btn-buzzer" data-action="buzzer">📣 Buzzer</button>'
+    + '<button data-action="swap">⇄ Tukar Sisi</button>'
+    + '<button class="btn-reset" data-action="reset">↺ Reset Pertandingan</button>'
+    + '</div></section>';
+  return h;
+}
+function foulPanelHtml(g){
+  const op = role==="operator";
+  if(g.category==="3x3"){
+    let h = '<section class="panel foul-panel"><h3>Team Foul 3x3</h3><div class="big-foul-cols">';
+    g.teams.forEach((t,i)=>{
+      const fc = teamFoulColor3x3(t.teamFouls);
+      h += '<div class="big-foul-card"><div class="team-name" data-team-name-label="'+i+'">'+esc(t.name)+'</div>'
+        + '<div class="big-foul-num" data-team-foul="'+i+'" style="color:'+fc.hex+'">'+t.teamFouls+'</div>'
+        + '<div class="big-foul-note" style="color:'+fc.hex+'">'+esc(fc.note||"")+'</div>'
+        + '<div class="small muted">Hijau 1–6 · Kuning 7–9 (2 FT) · Merah 10+ (2 FT + bola)</div></div>';
+    });
+    return h + '</div></section>';
+  }
+  let h = '<section class="panel foul-panel"><h3>Foul Pemain</h3><div class="foul-cols">';
+  g.teams.forEach((t,i)=>{
+    h += '<div class="foul-col"><div class="foul-col-head">'
+      + '<span class="nm" data-team-name-label="'+i+'">'+esc(t.name)+'</span>';
+    if(op) h += '<button data-action="player-remove" data-team="'+i+'" title="Kurangi pemain">−</button>'
+      + '<button data-action="player-add" data-team="'+i+'" title="Tambah pemain">+</button>';
+    h += '</div>';
+    t.players.forEach((p,idx)=>{
+      const out = p.fouls>=5;
+      h += '<div class="player-row">';
+      if(op) h += '<input class="player-num'+(out?" fouled-out":"")+'" data-player-num data-team="'+i
+        + '" data-idx="'+idx+'" value="'+p.num+'" inputmode="numeric" aria-label="Nomor pemain">';
+      else h += '<span class="player-num'+(out?" fouled-out":"")+'">'+p.num+'</span>';
+      h += '<span class="foul-dots">';
+      for(let d=0;d<5;d++){
+        const cls = "fdot" + (p.fouls>d ? (d<3?" y":" r") : "");
+        if(op) h += '<button class="'+cls+'" data-action="dot" data-team="'+i+'" data-idx="'+idx
+          + '" data-dot="'+d+'" title="Set foul '+(d+1)+'" aria-label="Foul '+(d+1)+'"></button>';
+        else h += '<span class="'+cls+'"></span>';
+      }
+      h += '</span>' + (out ? '<span class="foul-out-tag">FOUL OUT</span>' : '') + '</div>';
+    });
+    h += '</div>';
+  });
+  return h + '</div><div class="small muted" style="margin-top:8px">Ketuk titik untuk set foul pemain; team foul berubah otomatis. Foul 1–3 kuning, 4–5 merah.</div></section>';
+}
+function timeoutOverlayHtml(g){
+  if(!g.timeoutState) return "";
+  const op = role==="operator";
+  const remain = timeoutNow(g);
+  const who = g.timeoutState.team==="tv" ? "📺 TV TIME-OUT"
+    : "⏱ TIME-OUT — " + esc(g.teams[g.timeoutState.team].name);
+  return '<div class="overlay"><div class="box">'
+    + '<div class="winner-team">'+who+'</div>'
+    + '<div class="timeout-count'+(remain<=10000?" warn":"")+'" data-timeout-count>'+formatClock(remain)+'</div>'
+    + '<div class="muted">Timer pertandingan berhenti selama time-out.</div>'
+    + (op ? '<div style="margin-top:18px"><button data-action="timeout-end">Selesai Time-Out</button></div>' : '')
+    + '</div></div>';
+}
+function winnerOverlayHtml(g){
+  const w = winnerTeam(g);
+  if(w<0 || g.winnerDismissed) return "";
+  const op = role==="operator";
+  let confetti = "";
+  const colors = ["#ffd21f","#ff3b30","#22c55e","#38bdf8","#f472b6","#ffffff"];
+  for(let i=0;i<90;i++){
+    confetti += '<span class="confetti" style="left:'+(Math.random()*100)+'vw;background:'
+      + colors[i%colors.length]+';animation-duration:'+(2.4+Math.random()*2.6)+'s;animation-delay:'
+      + (Math.random()*1.2)+'s"></span>';
+  }
+  return '<div class="overlay">'+confetti+'<div class="box">'
+    + '<div class="trophy">🏆</div><div class="winner-title">WINNER</div>'
+    + '<div class="winner-team">'+esc(g.teams[w].name)+'</div>'
+    + '<div class="winner-score">'+esc(g.teams[0].name)+' '+g.teams[0].score
+    + ' — '+g.teams[1].score+' '+esc(g.teams[1].name)+'</div>'
+    + (op ? '<div class="btn-row" style="max-width:520px;margin:22px auto 0">'
+        + '<button class="btn-start" data-action="winner-new">Pertandingan Baru</button>'
+        + '<button data-action="winner-back">Kembali ke Papan Skor</button></div>'
+        + '<div class="small muted" style="margin-top:10px">Untuk koreksi skor, kembali ke papan lalu tekan −1.</div>'
+      : '')
+    + '</div></div>';
+}
+function mainHtml(){
+  const g = G();
+  let h = '<main class="wrap">' + boardHtml(g);
+  if(role==="operator"){
+    h += '<section class="panels">' + pointPanelHtml(g,0) + centerPanelHtml(g) + pointPanelHtml(g,1) + '</section>'
+      + timerPanelHtml(g) + foulPanelHtml(g);
+  }else{
+    h += foulPanelHtml(g);
+  }
+  h += '</main>' + timeoutOverlayHtml(g) + winnerOverlayHtml(g);
+  return h;
+}
+function screenHtml(){
+  if(screen==="loading")
+    return '<div class="card center"><h2>🏀 Scoreboard Basketball</h2><p class="muted">Memuat…</p></div>';
+  if(screen==="config")
+    return '<div class="card"><h2>⚙️ Konfigurasi Belum Diisi</h2>'
+      + '<p>Mode <b>online</b> aktif, tetapi <code>supabaseUrl</code> / <code>supabaseAnonKey</code> '
+      + 'di bagian <code>CONFIG</code> pada awal script masih placeholder.</p>'
+      + '<p class="muted">Isi Project URL dan publishable key Supabase Anda, lalu muat ulang halaman ini. '
+      + 'Atau ubah <code>mode</code> menjadi <code>"offline"</code> untuk memakai tanpa login.</p></div>';
+  if(screen==="auth"){
+    const isDaftar = authTab==="daftar";
+    return '<div class="card"><h2>'+(isDaftar?"Daftar Akun":"Masuk")+'</h2>'
+      + '<p class="muted small">Scoreboard Basketball 5x5 &amp; 3x3. '
+      + (isDaftar ? "Akun pertama yang terdaftar menjadi Admin. Akun berikutnya menunggu persetujuan Admin."
+                  : "Masuk dengan username dan password Anda.") + '</p>'
+      + '<div class="seg" style="margin-top:10px">'
+      + '<button data-action="auth-tab" data-tab="masuk" class="'+(!isDaftar?"on":"")+'">Masuk</button>'
+      + '<button data-action="auth-tab" data-tab="daftar" class="'+(isDaftar?"on":"")+'">Daftar</button></div>'
+      + '<form id="authForm"><label for="fUser">Username</label>'
+      + '<input id="fUser" autocomplete="username" required minlength="3" maxlength="24" '
+      + 'pattern="[A-Za-z0-9._-]+" placeholder="contoh: operator1">'
+      + '<label for="fPass">Password</label>'
+      + '<input id="fPass" type="password" autocomplete="'+(isDaftar?"new-password":"current-password")+'" required minlength="6">'
+      + (authError ? '<div class="err">'+esc(authError)+'</div>' : '')
+      + (authInfo ? '<div class="okmsg">'+esc(authInfo)+'</div>' : '')
+      + '<button class="full" type="submit">'+(isDaftar?"Daftar":"Masuk")+'</button></form></div>';
+  }
+  if(screen==="status"){
+    const st = profile ? profile.status : "pending";
+    const msgs = {
+      pending:  ["⏳ Menunggu Persetujuan","Akun Anda sudah terdaftar dan menunggu persetujuan Admin. Silakan cek lagi nanti."],
+      rejected: ["🚫 Pendaftaran Ditolak","Pendaftaran Anda ditolak oleh Admin. Hubungi Admin bila ini keliru."],
+      disabled: ["⛔ Akun Dinonaktifkan","Akun Anda dinonaktifkan oleh Admin. Hubungi Admin untuk mengaktifkan kembali."]
+    };
+    const m = msgs[st] || msgs.pending;
+    return '<div class="card center"><h2>'+m[0]+'</h2>'
+      + '<p class="muted">Username: <b>'+esc(profile?profile.username:"")+'</b> · Status: '
+      + '<span class="status-pill st-'+esc(st)+'">'+esc(st)+'</span></p><p>'+m[1]+'</p>'
+      + (authError ? '<div class="err">'+esc(authError)+'</div>' : '')
+      + '<button class="full" data-action="check-status">Cek Status</button>'
+      + '<button class="ghost" data-action="logout">Keluar</button></div>';
+  }
+  if(screen==="choose"){
+    return '<div class="card" style="max-width:640px"><h2>Pilih Kategori &amp; Peran</h2>'
+      + '<p class="muted small">Pilihan peran tersimpan di perangkat ini dan bisa diganti dari header.</p>'
+      + '<div class="seg" style="margin-top:8px">'
+      + '<button data-action="cat" data-cat="5x5" class="'+(S.category==="5x5"?"on":"")+'">5x5</button>'
+      + '<button data-action="cat" data-cat="3x3" class="'+(S.category==="3x3"?"on":"")+'">3x3</button></div>'
+      + '<div class="role-cards">'
+      + '<button class="role-card" data-action="choose-role" data-role="operator">🎛️ Operator'
+      + '<small>Mengendalikan skor, timer, foul, dan time-out. '
+      + (ONLINE?"Perubahan tersinkron ke perangkat Tampilan dengan akun yang sama.":"Data tersimpan di perangkat ini.")+'</small></button>'
+      + '<button class="role-card" data-action="choose-role" data-role="tampilan">📺 Tampilan'
+      + '<small>Hanya menampilkan papan skor dan halaman foul, tanpa panel tombol. '
+      + (ONLINE?"Mengikuti Operator secara live.":"Untuk layar penonton di perangkat ini.")+'</small></button>'
+      + '</div></div>';
+  }
+  return mainHtml();
+}
+function adminHtml(){
+  if(!adminOpen) return "";
+  let body = "";
+  if(adminError) body = '<div class="err">'+esc(adminError)+'</div>';
+  else if(!adminRows) body = '<p class="muted">Memuat daftar pengguna…</p>';
+  else if(!adminRows.length) body = '<p class="muted">Belum ada pengguna.</p>';
+  else{
+    body = '<div style="overflow-x:auto"><table class="admin-table"><thead><tr>'
+      + '<th>Username</th><th>Status</th><th>Role</th><th>Aksi</th></tr></thead><tbody>';
+    adminRows.forEach(r=>{
+      const self = sessionUser && r.id===sessionUser.id;
+      body += '<tr><td><b>'+esc(r.username)+'</b>'+(self?' <span class="muted">(Anda)</span>':'')+'</td>'
+        + '<td><span class="status-pill st-'+esc(r.status)+'">'+esc(r.status)+'</span></td>'
+        + '<td>'+esc(r.role)+'</td><td><div class="acts">'
+        + (r.status!=="approved" ? '<button data-action="admin-set" data-id="'+esc(r.id)+'" data-status="approved">Setujui</button>' : '')
+        + (r.status!=="rejected" && !self ? '<button data-action="admin-set" data-id="'+esc(r.id)+'" data-status="rejected">Tolak</button>' : '')
+        + (r.status!=="disabled" && !self ? '<button data-action="admin-set" data-id="'+esc(r.id)+'" data-status="disabled">Nonaktifkan</button>' : '')
+        + (!self ? '<button data-action="admin-delete" data-id="'+esc(r.id)+'" data-name="'+esc(r.username)+'">Hapus Profil</button>' : '')
+        + '</div></td></tr>';
+    });
+    body += '</tbody></table></div>';
+  }
+  return '<div class="overlay"><div class="box" style="text-align:left;background:var(--panel);'
+    + 'border:2px solid var(--line);border-radius:18px;padding:22px;max-width:860px">'
+    + '<h2 style="margin:0 0 4px">Panel Admin</h2>'
+    + '<p class="muted small">Setujui, tolak, nonaktifkan, atau hapus profil pengguna. '
+    + 'Menghapus profil tidak menghapus akun login Supabase-nya.</p>'
+    + body
+    + '<div class="btn-row" style="margin-top:16px"><button data-action="admin-refresh">↻ Muat Ulang</button>'
+    + '<button data-action="admin-close">Tutup</button></div></div></div>';
+}
+function render(){
+  app.innerHTML = headerHtml() + screenHtml() + adminHtml();
+  /* bunyi kemenangan sekali per episode WINNER (termasuk di Tampilan) */
+  if(screen==="main"){
+    const g=G(), w=winnerTeam(g);
+    if(w>=0 && !g.winnerDismissed){
+      const key = g.teams[0].score+"-"+g.teams[1].score+"-"+w;
+      if(key!==winnerSoundKey){ winnerSoundKey=key; victorySound(); }
+    }else if(w<0){ winnerSoundKey=""; }
+  }
+}
+
+/* ================= TICK TIMER ================= */
+function setTexts(sel, txt){ document.querySelectorAll(sel).forEach(el=>{ el.textContent=txt; }); }
+function tick(){
+  if(screen!=="main") return;
+  const g = G(), now = Date.now();
+  /* time-out berjalan */
+  if(g.timeoutState){
+    const remain = timeoutNow(g,now);
+    setTexts("[data-timeout-count]", formatClock(remain));
+    const sec = Math.ceil(remain/1000);
+    if(remain>0 && remain<=10000 && sec!==lastWarnSec){ lastWarnSec=sec; beep(); }
+    if(remain<=0){
+      g.timeoutState=null; lastWarnSec=-1; buzzer(false);
+      if(role==="operator") save(true);
+      render(); return;
+    }
+  }
+  /* shot clock habis */
+  if(g.timerRunning && !g.shotPaused && !g.shotExpired && g.shotEndAt && now>=g.shotEndAt){
+    if(buzzedShotEndAt!==g.shotEndAt){ buzzedShotEndAt=g.shotEndAt; buzzer(false); }
+    g.shotMs=0; g.shotExpired=true; g.shotEndAt=null;
+    if(role==="operator") save(true);
+    render(); return;
+  }
+  /* timer pertandingan habis */
+  if(g.timerRunning && g.timerEndAt && now>=g.timerEndAt){
+    if(buzzedTimerEndAt!==g.timerEndAt){ buzzedTimerEndAt=g.timerEndAt; buzzer(true); }
+    freezeTimer(g,now); g.timerMs=0;
+    if(role==="operator") save(true);
+    render(); return;
+  }
+  setTexts("[data-clock]", formatClock(timerNow(g,now)));
+  setTexts("[data-shot]", formatShot(shotNow(g,now)));
+  /* sinkron berkala saat timer jalan agar Tampilan tetap akurat */
+  if(role==="operator" && (g.timerRunning||g.timeoutState)){
+    if(ONLINE){ if(now-lastSyncAt>=2000) save(true); }
+    else if(now-lastSyncAt>=2000){ lastSyncAt=now; S.savedAt=now; persistLocal(); }
+  }
+}
+setInterval(tick, 100);
+
+/* ================= AKSI ================= */
+function afterChange(immediate){ save(!!immediate); render(); }
+document.addEventListener("click", ev=>{
+  const el = ev.target.closest("[data-action]");
+  if(!el || el.disabled) return;
+  const a = el.dataset.action, g = G(), now = Date.now();
+  ensureAudio();
+  switch(a){
+    case "sound":
+      soundOn=!soundOn; localStorage.setItem(LS_SOUND, soundOn?"on":"off"); render(); break;
+    case "fullscreen":
+      if(document.fullscreenElement) document.exitFullscreen();
+      else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      break;
+    case "cat":
+      if(S.category!==el.dataset.cat){
+        S.category=el.dataset.cat;
+        if(screen==="main" && role==="operator") save(true);
+        else if(!ONLINE) persistLocal();
+      }
+      render(); break;
+    case "choose-role":
+      role=el.dataset.role; localStorage.setItem(LS_ROLE, role);
+      screen="main"; render();
+      if(ONLINE) startSyncForRole();
+      else if(role==="operator") save(true);
+      break;
+    case "auth-tab": authTab=el.dataset.tab; authError=""; authInfo=""; render(); break;
+    case "check-status": refreshProfile(); break;
+    case "logout": doLogout(); break;
+    case "admin-open": adminOpen=true; adminRows=null; adminError=""; render(); loadAdminRows(); break;
+    case "admin-close": adminOpen=false; render(); break;
+    case "admin-refresh": adminRows=null; render(); loadAdminRows(); break;
+    case "admin-set": adminSetStatus(el.dataset.id, el.dataset.status); break;
+    case "admin-delete":
+      if(confirm("Hapus profil \""+el.dataset.name+"\"? Akun loginnya tidak ikut terhapus."))
+        adminDelete(el.dataset.id);
+      break;
+    case "possession": g.possession = g.possession===0?1:0; afterChange(); break;
+    case "start-pause":
+      if(g.timerRunning) freezeTimer(g,now); else startTimer(g,now);
+      afterChange(true); break;
+    case "point": {
+      const ok = addPoint(g, +el.dataset.team, +el.dataset.pts, now);
+      if(ok) afterChange(true);
+      break; }
+    case "team-foul": {
+      const t=g.teams[+el.dataset.team];
+      t.teamFouls=Math.max(0, t.teamFouls + (+el.dataset.d));
+      afterChange(); break; }
+    case "timeout": if(takeTimeout(g, +el.dataset.team, now)){ lastWarnSec=-1; afterChange(true); } break;
+    case "tv-timeout": if(takeTimeout(g, "tv", now)){ lastWarnSec=-1; afterChange(true); } break;
+    case "timeout-undo": if(undoTimeout(g, +el.dataset.team)) afterChange(true); break;
+    case "timeout-end": g.timeoutState=null; lastWarnSec=-1; afterChange(true); break;
+    case "shot-reset": resetShotClock(g, +el.dataset.sec, now); afterChange(true); break;
+    case "shot-adj": adjustShot(g, +el.dataset.d, now); afterChange(); break;
+    case "shot-pause": toggleShotPause(g, now); afterChange(true); break;
+    case "timer-adj": adjustTimer(g, (+el.dataset.sec)*1000, now); afterChange(); break;
+    case "timer-preset": setTimer(g, (+el.dataset.sec)*1000, now); afterChange(); break;
+    case "period-adj":
+      g.period=Math.min(9, Math.max(1, g.period + (+el.dataset.d))); afterChange(); break;
+    case "period-next": nextPeriod(g, now); afterChange(true); break;
+    case "buzzer": buzzer(true); break;
+    case "swap": swapSides(g); afterChange(true); break;
+    case "reset":
+      if(confirm("Reset pertandingan "+S.category+"? Skor, foul, dan timer kembali ke awal.")){
+        resetGame(g); afterChange(true);
+      } break;
+    case "player-add": {
+      const ps=g.teams[+el.dataset.team].players;
+      if(ps.length<15){
+        const used=ps.map(p=>p.num); let n=1; while(used.includes(n)) n++;
+        ps.push({num:n, fouls:0}); afterChange();
+      } break; }
+    case "player-remove": {
+      const ps=g.teams[+el.dataset.team].players;
+      if(ps.length>1){ ps.pop(); afterChange(); } break; }
+    case "dot": {
+      const team=+el.dataset.team, idx=+el.dataset.idx, d=+el.dataset.dot;
+      const cur=g.teams[team].players[idx].fouls;
+      setPlayerFoul(g, team, idx, cur===d+1 ? d : d+1);
+      afterChange(); break; }
+    case "winner-new": resetGame(g); afterChange(true); break;
+    case "winner-back": g.winnerDismissed=true; winnerSoundKey=""; afterChange(true); break;
+    case "winner-show": g.winnerDismissed=false; winnerSoundKey=""; afterChange(true); break;
+  }
+});
+document.addEventListener("change", ev=>{
+  if(ev.target.id==="roleSelect"){
+    role=ev.target.value; localStorage.setItem(LS_ROLE, role);
+    render();
+    if(ONLINE) startSyncForRole();
+    else if(role==="operator") save(true);
+    return;
+  }
+  const numEl = ev.target.closest("[data-player-num]");
+  if(numEl){
+    const g=G(), p=g.teams[+numEl.dataset.team].players[+numEl.dataset.idx];
+    const v=parseInt(numEl.value,10);
+    if(p && !isNaN(v)) p.num=Math.min(99, Math.max(0,v));
+    afterChange();
+  }
+});
+document.addEventListener("input", ev=>{
+  const nameEl = ev.target.closest("[data-team-name]");
+  if(nameEl){
+    const i=+nameEl.dataset.teamName;
+    G().teams[i].name = nameEl.value;
+    document.querySelectorAll('[data-team-name-label="'+i+'"]')
+      .forEach(el=>{ el.textContent=nameEl.value; });
+    save(false);   /* tanpa render ulang agar fokus input tidak hilang */
+  }
+});
+document.addEventListener("submit", ev=>{
+  if(ev.target.id==="authForm"){ ev.preventDefault(); doAuth(); }
+});
+
+/* ================= MODE ONLINE (Supabase) ================= */
+function loadSupabaseCdn(){
+  return new Promise((resolve,reject)=>{
+    if(window.supabase && window.supabase.createClient) return resolve();
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    s.onload=resolve; s.onerror=()=>reject(new Error("Gagal memuat supabase-js dari CDN. Periksa koneksi internet."));
+    document.head.appendChild(s);
+  });
+}
+function usernameToEmail(u){ return u.trim().toLowerCase()+"@scoreboard.local"; }
+async function doAuth(){
+  const u=document.getElementById("fUser").value.trim().toLowerCase();
+  const p=document.getElementById("fPass").value;
+  authError=""; authInfo=""; render();
+  try{
+    if(authTab==="daftar"){
+      const {data,error}=await sb.auth.signUp({email:usernameToEmail(u), password:p});
+      if(error) throw error;
+      if(!data.session){
+        /* bila konfirmasi email aktif di project, sesi belum terbentuk */
+        authInfo="Pendaftaran diterima. Bila diminta konfirmasi, hubungi Admin, lalu masuk dengan akun Anda.";
+        authTab="masuk"; render(); return;
+      }
+      sessionUser=data.session.user;
+    }else{
+      const {data,error}=await sb.auth.signInWithPassword({email:usernameToEmail(u), password:p});
+      if(error) throw error;
+      sessionUser=data.user;
+    }
+    await afterLogin(u);
+  }catch(e){
+    authError = /invalid login/i.test(e.message||"")
+      ? "Username atau password salah."
+      : (e.message||"Terjadi kesalahan. Coba lagi.");
+    screen="auth"; render();
+  }
+}
+async function fetchProfile(){
+  const {data,error}=await sb.from("scoreboard_profiles")
+    .select("id,username,status,role").eq("id",sessionUser.id).maybeSingle();
+  if(error) throw error;
+  return data;
+}
+async function afterLogin(usernameHint){
+  let prof = await fetchProfile();
+  if(!prof){
+    /* trigger DB biasanya membuat profil; ini cadangan bila belum ada */
+    const uname = usernameHint || (sessionUser.email||"").split("@")[0];
+    const ins = await sb.from("scoreboard_profiles")
+      .insert({id:sessionUser.id, username:uname, status:"pending", role:"user"});
+    if(ins.error) console.warn("Insert profil:", ins.error.message);
+    prof = await fetchProfile();
+  }
+  profile = prof;
+  if(!profile || profile.status!=="approved"){
+    screen="status"; render(); return;
+  }
+  await loadRemoteState();
+  screen = role ? "main" : "choose";
+  render();
+  startSyncForRole();
+}
+async function refreshProfile(){
+  authError="";
+  try{
+    const prof = await fetchProfile();
+    profile = prof;
+    if(profile && profile.status==="approved"){
+      await loadRemoteState();
+      screen = role ? "main" : "choose";
+      render(); startSyncForRole();
+    }else render();
+  }catch(e){ authError=e.message||"Gagal memeriksa status."; render(); }
+}
+async function loadRemoteState(){
+  const {data,error}=await sb.from("scoreboard_game_states")
+    .select("state").eq("user_id",sessionUser.id).maybeSingle();
+  if(error){ console.warn("Muat state:", error.message); return; }
+  if(data && data.state) S = normalizeWrapper(data.state);
+  else if(role==="operator") save(true);
+}
+function stopSync(){
+  if(realtimeChannel){ sb.removeChannel(realtimeChannel); realtimeChannel=null; }
+  if(pollTimer){ clearInterval(pollTimer); pollTimer=null; }
+}
+function startSyncForRole(){
+  if(!ONLINE || !sb || !sessionUser) return;
+  stopSync();
+  if(role==="tampilan"){
+    /* realtime postgres_changes + polling cadangan 1 detik */
+    realtimeChannel = sb.channel("scoreboard-"+sessionUser.id)
+      .on("postgres_changes",
+          {event:"*", schema:"public", table:"scoreboard_game_states",
+           filter:"user_id=eq."+sessionUser.id},
+          payload=>{ if(payload.new && payload.new.state) applyRemoteState(payload.new.state); })
+      .subscribe();
+    pollTimer = setInterval(async ()=>{
+      const {data}=await sb.from("scoreboard_game_states")
+        .select("state").eq("user_id",sessionUser.id).maybeSingle();
+      if(data && data.state) applyRemoteState(data.state);
+    }, 1000);
+    loadRemoteState().then(render);
+  }else if(role==="operator"){
+    loadRemoteState().then(()=>{ render(); save(true); });
+  }
+}
+async function doLogout(){
+  stopSync();
+  if(sb) { try{ await sb.auth.signOut(); }catch(e){} }
+  sessionUser=null; profile=null; adminOpen=false;
+  authError=""; authInfo=""; screen="auth"; render();
+}
+async function loadAdminRows(){
+  const {data,error}=await sb.from("scoreboard_profiles")
+    .select("id,username,status,role").order("username",{ascending:true});
+  if(error){ adminError=error.message; adminRows=[]; }
+  else adminRows=data||[];
+  render();
+}
+async function adminSetStatus(id,status){
+  const {error}=await sb.from("scoreboard_profiles").update({status:status}).eq("id",id);
+  if(error) adminError=error.message;
+  loadAdminRows();
+}
+async function adminDelete(id){
+  const {error}=await sb.from("scoreboard_profiles").delete().eq("id",id);
+  if(error) adminError=error.message;
+  loadAdminRows();
+}
+
+/* ================= INISIALISASI ================= */
+async function init(){
+  if(!ONLINE){
+    loadLocal();
+    screen = role ? "main" : "choose";
+    render();
+    return;
+  }
+  if(CONFIG_PLACEHOLDER){ screen="config"; render(); return; }
+  render();
+  try{
+    await loadSupabaseCdn();
+    sb = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+    const {data}=await sb.auth.getSession();
+    if(data && data.session){
+      sessionUser=data.session.user;
+      await afterLogin();
+    }else{
+      screen="auth"; render();
+    }
+  }catch(e){
+    authError=e.message||"Gagal terhubung ke Supabase.";
+    screen="auth"; render();
+  }
+}
+window.__SB_TEST__.getState = ()=>S;
+window.__SB_TEST__.getRole = ()=>role;
+init();
+</script>
+</body>
+</html>
